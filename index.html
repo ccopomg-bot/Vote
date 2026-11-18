@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Voting System</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eaf4ff;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px #999;
+}
+
+h1 {
+    color: #007bff;
+}
+
+.option {
+    display: block;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    background: #dcecff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+input[type="radio"] {
+    margin-right: 10px;
+}
+
+button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 18px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+.result {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.bar {
+    background: #ddd;
+    height: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.progress {
+    height: 20px;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+    font-size: 12px;
+}
+
+.alice { background: #ff4081; }
+.bob { background: #007bff; }
+.charlie { background: #28a745; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Cast Your Vote</h1>
+
+<form id="voteForm">
+
+<label class="option">
+<input type="radio" name="vote" value="Alice">
+Alice
+</label>
+
+<label class="option">
+<input type="radio" name="vote" value="Bob">
+Bob
+</label>
+
+<label class="option">
+<input type="radio" name="vote" value="Charlie">
+Charlie
+</label>
+
+<button type="button" onclick="castVote()">
+Vote
+</button>
+
+</form>
+
+<div id="message"></div>
+
+<div class="result">
+<h2>Results</h2>
+
+<p>Alice: <span id="aliceCount">0</span></p>
+<div class="bar">
+<div class="progress alice" id="aliceBar"></div>
+</div>
+
+<p>Bob: <span id="bobCount">0</span></p>
+<div class="bar">
+<div class="progress bob" id="bobBar"></div>
+</div>
+
+<p>Charlie: <span id="charlieCount">0</span></p>
+<div class="bar">
+<div class="progress charlie" id="charlieBar"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let votes = {
+    Alice: 0,
+    Bob: 0,
+    Charlie: 0
+};
+
+function castVote() {
+
+    let selected = document.querySelector(
+        'input[name="vote"]:checked'
+    );
+
+    if (!selected) {
+        document.getElementById("message").innerHTML =
+        "Please select a candidate!";
+        return;
+    }
+
+    votes[selected.value]++;
+
+    document.getElementById("message").innerHTML =
+    "Thank you for voting!";
+
+    document.getElementById("voteForm").reset();
+
+    showResults();
+}
+
+function showResults() {
+
+    let total = votes.Alice + votes.Bob + votes.Charlie;
+
+    for (let name in votes) {
+
+        let count = votes[name];
+
+        let percentage = total > 0
+            ? (count / total) * 100
+            : 0;
+
+        document.getElementById(
+            name.toLowerCase() + "Count"
+        ).innerHTML = count;
+
+        document.getElementById(
+            name.toLowerCase() + "Bar"
+        ).style.width = percentage + "%";
+
+        document.getElementById(
+            name.toLowerCase() + "Bar"
+        ).innerHTML = Math.round(percentage) + "%";
+    }
+}
+</script>
+
+</body>
+</html>
