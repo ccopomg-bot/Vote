@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyBank - Banking Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#07152e;color:#fff}
+.dashboard{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#101e3b;padding:25px 15px;position:fixed;inset:0 auto 0 0;height:100vh;overflow-y:auto}
+.logo{font-size:25px;font-weight:bold;color:#b58cff;margin-bottom:40px}
+.menu a{display:flex;align-items:center;gap:10px;padding:14px;margin:8px 0;color:#cbd5e1;text-decoration:none;border-radius:10px}
+.menu a:hover,.menu a.active{background:linear-gradient(90deg,#7945ed,#4c35c9);color:#fff}
+.menu-icon{font-size:18px;min-width:22px}
+.main{margin-left:220px;width:calc(100% - 220px);padding:25px;min-width:0}
+.header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.search{width:65%;padding:14px;background:#172746;border:1px solid #35476c;border-radius:10px;color:#fff;outline:none}
+.header-icons{display:flex;align-items:center;gap:20px}
+.header-icons button{background:none;border:0;font-size:23px;color:#fff;cursor:pointer}
+.profile{background:#8c70ed;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.welcome{margin-bottom:25px}.welcome h1{font-size:30px;margin-bottom:10px}.welcome p{color:#a9b8d2}
+.cards,.small-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{padding:22px;border-radius:17px;background:#172c4d;border:1px solid #344a70;min-width:0}
+.card h3{font-size:16px;margin:15px 0;color:#d1d9e8}.card h2{font-size:23px;overflow-wrap:anywhere}
+.purple{background:linear-gradient(135deg,#7444ec,#3829ad)}
+.green{background:linear-gradient(135deg,#075c57,#123e50)}
+.blue{background:linear-gradient(135deg,#174f87,#182d55)}
+.small-cards{margin-top:15px}
+.section-title{margin:28px 0 15px;font-size:22px}
+.actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.action{padding:18px 8px;background:#172c4d;border:1px solid #35476c;border-radius:13px;text-align:center;cursor:pointer;color:#fff;transition:.3s}
+.action:hover{transform:translateY(-5px);background:#4939a1}
+.action span{display:block;font-size:27px;margin-bottom:10px}
+.transactions{background:#142743;border:1px solid #34476a;padding:18px;border-radius:15px;margin-top:25px}
+.transaction{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 5px;border-bottom:1px solid #34435f}
+.transaction:last-child{border:none}
+.transaction-info{display:flex;align-items:center;gap:12px;min-width:0}
+.transaction-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;background:#263b61;border-radius:50%;font-size:20px}
+.transaction small{color:#a8b5cc;display:block;margin-top:5px}
+.positive{color:#37e58b}.negative{color:#ff668c}
+.status{background:#087a4c;padding:6px 12px;border-radius:7px;font-size:12px;white-space:nowrap}
+.analytics{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:25px}
+.analytics-box{background:#142743;border:1px solid #34476a;padding:20px;border-radius:15px;min-width:0}
+.donut-area{display:flex;align-items:center;justify-content:space-around;gap:15px;flex-wrap:wrap;margin-top:25px}
+.donut{width:170px;height:170px;flex:0 0 170px;border-radius:50%;background:conic-gradient(#7049ef 0 32%,#10a9ed 32% 56%,#20d778 56% 74%,#ffc928 74% 86%,#e84ba7 86% 100%);display:grid;place-items:center}
+.donut-center{width:105px;height:105px;border-radius:50%;background:#142743;display:grid;place-items:center;text-align:center;font-weight:bold}
+.legend p{margin:12px 0;font-size:13px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.chart-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:20px 0;font-size:14px}
+.chart{height:190px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:1px solid #66758d;margin-top:20px;padding:10px;gap:8px}
+.chart-item{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.bar-group{height:100%;display:flex;align-items:flex-end;gap:5px}
+.bar{width:18px;border-radius:5px 5px 0 0}
+.income{background:#36df88}.expense{background:#ed54ad}
+.month{font-size:12px;color:#b9c5d8}
+footer{text-align:center;padding:25px;color:#8293b2}
+@media(max-width:1000px){.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cards,.small-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics{grid-template-columns:1fr}}
+@media(max-width:600px){
+.sidebar{width:65px;padding:15px 5px}.logo{font-size:12px;text-align:center;margin-bottom:25px}
+.menu a{justify-content:center;font-size:0;padding:15px 3px}.menu-icon{font-size:19px}
+.main{margin-left:65px;width:calc(100% - 65px);padding:12px}
+.header{flex-wrap:wrap}.search{width:100%}.welcome h1{font-size:23px}
+.cards,.small-cards{grid-template-columns:1fr}.actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card h2{font-size:20px}.transaction{flex-wrap:wrap}.status{display:none}
+.analytics-box{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <aside class="sidebar">
+    <div class="logo">🏛️ MyBank</div>
+    <nav class="menu">
+      <a class="active" href="#dashboard"><span class="menu-icon">🏠</span>Dashboard</a>
+      <a href="#accounts"><span class="menu-icon">💳</span>Accounts</a>
+      <a href="#transfers"><span class="menu-icon">⇄</span>Transfers</a>
+      <a href="#cards"><span class="menu-icon">💳</span>Cards</a>
+      <a href="#payments"><span class="menu-icon">🧾</span>Payments</a>
+      <a href="#loans"><span class="menu-icon">🏦</span>Loans</a>
+      <a href="#investments"><span class="menu-icon">📊</span>Investments</a>
+      <a href="#support"><span class="menu-icon">🎧</span>Support</a>
+      <a href="#settings"><span class="menu-icon">⚙️</span>Settings</a>
+    </nav>
+  </aside>
+
+  <main class="main" id="dashboard">
+    <header class="header">
+      <input type="search" class="search" id="search" placeholder="🔍 Search transactions, accounts...">
+      <div class="header-icons">
+        <button type="button" onclick="showMessage('No new notifications!')" aria-label="Notifications">🔔</button>
+        <div class="profile" role="button" tabindex="0" onclick="showMessage('Welcome to MyBank!')" aria-label="User profile">👤</div>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h1>Good Morning!</h1>
+      <p>Welcome back to your banking dashboard.</p>
+    </section>
+
+    <section class="cards" id="accounts">
+      <div class="card purple"><h3>👛 Total Balance</h3><h2>₹5,42,810.00</h2></div>
+      <div class="card green"><h3>🐷 Savings</h3><h2>₹3,25,000.00</h2></div>
+      <div class="card blue"><h3>💳 Current</h3><h2>₹1,67,810.00</h2></div>
+    </section>
+
+    <section class="small-cards">
+      <div class="card" id="cards"><h3>💳 Credit Card</h3><h2>₹42,500.00</h2></div>
+      <div class="card" id="loans"><h3>🏦 Loans</h3><h2>₹6,50,000.00</h2></div>
+      <div class="card" id="investments"><h3>📈 Investments</h3><h2>₹2,80,000.00</h2></div>
+    </section>
+
+    <h2 class="section-title" id="transfers">Quick Actions</h2>
+    <section class="actions">
+      <button class="action" onclick="bankAction('Transfer Money')"><span>⇄</span>Transfer Money</button>
+      <button class="action" onclick="bankAction('Pay Bills')"><span>🧾</span>Pay Bills</button>
+      <button class="action" onclick="bankAction('Mobile Recharge')"><span>📱</span>Mobile Recharge</button>
+      <button class="action" onclick="bankAction('Add Money')"><span>➕</span>Add Money</button>
+      <button class="action" onclick="bankAction('Card Control')"><span>💳</span>Card Control</button>
+      <button class="action" onclick="bankAction('Request Money')"><span>⬇</span>Request Money</button>
+    </section>
+
+    <section class="transactions" id="payments">
+      <h2 class="section-title" style="margin-top:0">Recent Transactions</h2>
+      <div id="transactionList">
+        <div class="transaction">
+          <div class="transaction-info"><div class="transaction-icon">N</div><div><strong>Netflix Subscription</strong><small>Dec 04, 2026</small></div></div>
+          <strong class="negative">− ₹649.00</strong><span class="status">Paid</span>
+        </div>
+        <div class="transaction">
+          <div class="transaction-info"><div class="transaction-icon">🏦</div><div><strong>Salary Credit bholasagarmajhi</strong><small>Dec 01, 2026</small></div></div>
+          <strong class="positive">+ ₹85,000.00</strong><span class="status">Credited</span>
+        </div>
+        <div class="transaction">
+          <div class="transaction-info"><div class="transaction-icon">🛒</div><div><strong>Amazon Purchase</strong><small>Nov 30, 2026</small></div></div>
+          <strong class="negative">− ₹2,499.00</strong><span class="status">Paid</span>
+        </div>
+        <div class="transaction">
+          <div class="transaction-info"><div class="transaction-icon">⚡</div><div><strong>Electricity Bill</strong><small>Nov 28, 2026</small></div></div>
+          <strong class="negative">− ₹1,820.00</strong><span class="status">Paid</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="analytics">
+      <div class="analytics-box">
+        <h2>Spending Overview</h2>
+        <div class="donut-area">
+          <div class="donut"><div class="donut-center">₹42,850<small>Total Spent</small></div></div>
+          <div class="legend">
+            <p><span class="dot" style="background:#7049ef"></span>Shopping 32%</p>
+            <p><span class="dot" style="background:#10a9ed"></span>Bills &amp; Utilities 24%</p>
+            <p><span class="dot" style="background:#20d778"></span>Food &amp; Dining 18%</p>
+            <p><span class="dot" style="background:#ffc928"></span>Transport 12%</p>
+            <p><span class="dot" style="background:#e84db7"></span>Others 14%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="analytics-box">
+        <h2>Income vs Expense</h2>
+        <div class="chart-info">
+          <span class="positive">● Income ₹85,000</span>
+          <span class="negative">● Expense ₹42,850</span>
+        </div>
+        <div class="chart">
+          <div class="chart-item"><div class="bar-group"><div class="bar income" style="height:45%"></div><div class="bar expense" style="height:25%"></div></div><span class="month">Aug</span></div>
+          <div class="chart-item"><div class="bar-group"><div class="bar income" style="height:55%"></div><div class="bar expense" style="height:30%"></div></div><span class="month">Sep</span></div>
+          <div class="chart-item"><div class="bar-group"><div class="bar income" style="height:70%"></div><div class="bar expense" style="height:40%"></div></div><span class="month">Oct</span></div>
+          <div class="chart-item"><div class="bar-group"><div class="bar income" style="height:55%"></div><div class="bar expense" style="height:40%"></div></div><span class="month">Nov</span></div>
+          <div class="chart-item"><div class="bar-group"><div class="bar income" style="height:80%"></div><div class="bar expense" style="height:45%"></div></div><span class="month">Dec</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 MyBank Dashboard — Demo Project</footer>
+  </main>
+</div>
+
+<script>
+function showMessage(message){
+  alert(message);
+}
+
+function bankAction(action){
+  showMessage(action + " selected. This is a demo dashboard; no real transaction was made.");
+}
+
+// Search/filter transactions
+const searchInput = document.getElementById("search");
+searchInput.addEventListener("input", function(){
+  const query = this.value.toLowerCase().trim();
+  document.querySelectorAll(".transaction").forEach(function(item){
+    item.style.display = item.innerText.toLowerCase().includes(query) ? "flex" : "none";
+  });
+});
+
+// Highlight selected sidebar link
+document.querySelectorAll(".menu a").forEach(function(link){
+  link.addEventListener("click", function(){
+    document.querySelectorAll(".menu a").forEach(a => a.classList.remove("active"));
+    this.classList.add("active");
+  });
+});
+</script>
+</body>
+</html>
